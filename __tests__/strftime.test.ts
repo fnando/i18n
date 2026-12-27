@@ -224,3 +224,38 @@ test("formats date with partial custom options", () => {
     }),
   ).toEqual("after noon");
 });
+
+test("replaces every occurrence of a directive", () => {
+  const date = new Date(2024, 0, 5, 9, 30);
+
+  expect(i18n.strftime(date, "%H:%M (%I:%M %p)")).toEqual("09:30 (09:30 AM)");
+  expect(i18n.strftime(date, "%a, %d/%m/%Y (%a)")).toEqual(
+    "Fri, 05/01/2024 (Fri)",
+  );
+});
+
+test("formats date and time with %c", () => {
+  const date = new Date(2009, 3, 26, 19, 35, 44);
+
+  expect(i18n.strftime(date, "%c")).toEqual("Sun Apr 26 19:35:44 2009");
+
+  i18n.locale = "pt-BR";
+  expect(i18n.strftime(date, "%c")).toEqual("Dom Abr 26 19:35:44 2009");
+});
+
+test("formats short year without padding for years ending in 00", () => {
+  expect(i18n.strftime(new Date(2000, 0, 5), "%-y")).toEqual("0");
+});
+
+test("inserts names literally", () => {
+  const date = new Date(2009, 3, 26, 19, 35, 44);
+  const abbrDayNames = ["%d $&", "", "", "", "", "", ""];
+
+  expect(i18n.strftime(date, "%a %d", { abbrDayNames })).toEqual("%d $& 26");
+});
+
+test("passes through text that is not a directive", () => {
+  const date = new Date(2009, 3, 26, 19, 35, 44);
+
+  expect(i18n.strftime(date, "100% %q %-a %d")).toEqual("100% %q %-a 26");
+});

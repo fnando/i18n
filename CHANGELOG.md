@@ -14,6 +14,14 @@ Prefix your message with one of the following:
 All notable changes to this project will be documented in this file. This
 project adheres to [Semantic Versioning](http://semver.org/).
 
+## Unreleased
+
+- [Fixed] `I18n#strftime` now replaces every occurrence of a directive, so
+  formats like `%H:%M (%I:%M %p)` work.
+- [Fixed] `I18n#strftime` now supports the documented `%c` directive.
+- [Fixed] `%-y` now returns `0` instead of an empty string for years ending in
+  `00`.
+
 ## v5.0.0-alpha.1 - Oct 7, 2026
 
 - [Added] Add `I18n#resolvedLocale` getter that reports the locale actually in
