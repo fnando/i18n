@@ -1,5 +1,7 @@
 import type { StrftimeOptions } from "../typing.js";
 
+const PREFERRED_FORMAT = "%a %b %e %H:%M:%S %Y";
+
 const DEFAULT_OPTIONS: StrftimeOptions = {
   meridian: { am: "AM", pm: "PM" },
   dayNames: [
@@ -56,7 +58,7 @@ const DEFAULT_OPTIONS: StrftimeOptions = {
  * %A  - The full weekday name (Sunday)
  * %b  - The abbreviated month name (Jan)
  * %B  - The full month name (January)
- * %c  - The preferred local date and time representation
+ * %c  - Date and time (Sun Apr 26 19:35:44 2009)
  * %d  - Day of the month (01..31)
  * %-d - Day of the month (1..31)
  * %H  - Hour of the day, 24-hour clock (00..23)
@@ -139,35 +141,43 @@ export function strftime(
     hour12 = 12;
   }
 
-  format = format.replace("%a", abbrDayNames[weekDay]);
-  format = format.replace("%A", dayNames[weekDay]);
-  format = format.replace("%b", abbrMonthNames[month] as string);
-  format = format.replace("%B", monthNames[month] as string);
-  format = format.replace("%d", day.toString().padStart(2, "0"));
-  format = format.replace("%e", day.toString());
-  format = format.replace("%-d", day.toString());
-  format = format.replace("%H", hour.toString().padStart(2, "0"));
-  format = format.replace("%-H", hour.toString());
-  format = format.replace("%k", hour.toString());
-  format = format.replace("%I", hour12.toString().padStart(2, "0"));
-  format = format.replace("%-I", hour12.toString());
-  format = format.replace("%l", hour12.toString());
-  format = format.replace("%m", month.toString().padStart(2, "0"));
-  format = format.replace("%-m", month.toString());
-  format = format.replace("%M", mins.toString().padStart(2, "0"));
-  format = format.replace("%-M", mins.toString());
-  format = format.replace("%p", AM_PM[meridian]);
-  format = format.replace("%P", AM_PM[meridian].toLowerCase());
-  format = format.replace("%S", secs.toString().padStart(2, "0"));
-  format = format.replace("%-S", secs.toString());
-  format = format.replace("%w", weekDay.toString());
-  format = format.replace("%y", year.toString().padStart(2, "0").substr(-2));
-  format = format.replace(
-    "%-y",
-    year.toString().padStart(2, "0").substr(-2).replace(/^0+/, ""),
-  );
-  format = format.replace("%Y", year.toString());
-  format = format.replace(/%z/i, timezoneoffset);
+  const pad = (value: number) => value.toString().padStart(2, "0");
+  const shortYear = pad(year).slice(-2);
 
-  return format;
+  const directives: Record<string, () => string> = {
+    "%a": () => abbrDayNames[weekDay],
+    "%A": () => dayNames[weekDay],
+    "%b": () => abbrMonthNames[month] as string,
+    "%B": () => monthNames[month] as string,
+    "%c": () => strftime(date, PREFERRED_FORMAT, options),
+    "%d": () => pad(day),
+    "%e": () => day.toString(),
+    "%-d": () => day.toString(),
+    "%H": () => pad(hour),
+    "%-H": () => hour.toString(),
+    "%k": () => hour.toString(),
+    "%I": () => pad(hour12),
+    "%-I": () => hour12.toString(),
+    "%l": () => hour12.toString(),
+    "%m": () => pad(month),
+    "%-m": () => month.toString(),
+    "%M": () => pad(mins),
+    "%-M": () => mins.toString(),
+    "%p": () => AM_PM[meridian],
+    "%P": () => AM_PM[meridian].toLowerCase(),
+    "%S": () => pad(secs),
+    "%-S": () => secs.toString(),
+    "%w": () => weekDay.toString(),
+    "%y": () => shortYear,
+    "%-y": () => Number(shortYear).toString(),
+    "%Y": () => year.toString(),
+    "%z": () => timezoneoffset,
+    "%Z": () => timezoneoffset,
+  };
+
+  // A single pass keeps text inserted by one directive from being read as another.
+  return format.replace(
+    /%-?[a-z]/gi,
+    (match) => directives[match]?.() ?? match,
+  );
 }

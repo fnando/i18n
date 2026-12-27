@@ -977,7 +977,7 @@ The accepted formats for `i18n.strftime` are:
 %A  - The full weekday name (Sunday)
 %b  - The abbreviated month name (Jan)
 %B  - The full month name (January)
-%c  - The preferred local date and time representation
+%c  - Date and time (Sun Apr 26 19:35:44 2009)
 %d  - Day of the month (01..31)
 %-d - Day of the month (1..31)
 %H  - Hour of the day, 24-hour clock (00..23)
